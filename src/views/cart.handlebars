@@ -1,0 +1,65 @@
+<h1>Contenido del Carrito</h1>
+
+{{#if cart.products.length}}
+    <button onclick="clearCart('{{cart._id}}')" style="background-color: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">
+        Vaciar Carrito
+    </button>
+
+    <ul>
+        {{#each cart.products}}
+            <li>
+                <h4>{{this.product.title}}</h4>
+                <p>Precio unitario: ${{this.product.price}}</p>
+                
+                <div>
+                    <span>Cantidad: </span>
+                    <button onclick="updateQuantity('{{../cart._id}}', '{{this.product._id}}', {{this.quantity}} - 1)">-</button>
+                    <strong>{{this.quantity}}</strong>
+                    <button onclick="updateQuantity('{{../cart._id}}', '{{this.product._id}}', {{this.quantity}} + 1)">+</button>
+                </div>
+
+            </li>
+            <hr>
+        {{/each}}
+    </ul>
+{{else}}
+    <p>El carrito está vacío.</p>
+{{/if}}
+
+<a href="/products">Seguir comprando</a>
+
+<script>
+    function updateQuantity(cartId, productId, newQuantity) {
+        if (newQuantity < 1) {
+            // Llama a la misma función para manejar la eliminación si la cantidad es 0
+            fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'DELETE' })
+                .then(res => res.ok ? window.location.reload() : alert('Error al eliminar producto.'));
+        } else {
+            fetch(`/api/carts/${cartId}/products/${productId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity: newQuantity }),
+            })
+            .then(res => res.ok ? window.location.reload() : alert('Error al actualizar cantidad.'));
+        }
+    }
+
+    // NUEVA FUNCIÓN PARA VACIAR EL CARRITO
+    function clearCart(cartId) {
+        // Pedimos confirmación al usuario
+        if (confirm('¿Estás seguro de que quieres vaciar el carrito?')) {
+            fetch(`/api/carts/${cartId}`, {
+                method: 'DELETE',
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('El carrito ha sido vaciado.');
+                    window.location.reload();
+                } else {
+                    alert('Error al vaciar el carrito.');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+</script>
