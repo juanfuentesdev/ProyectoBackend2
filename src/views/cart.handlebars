@@ -22,6 +22,13 @@
             <hr>
         {{/each}}
     </ul>
+
+    <div style="margin-top: 20px; margin-bottom: 20px;">
+        <button onclick="purchaseCart('{{cart._id}}')" style="background-color: #28a745; color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold;">
+            Finalizar Compra
+        </button>
+    </div>
+
 {{else}}
     <p>El carrito está vacío.</p>
 {{/if}}
@@ -29,9 +36,9 @@
 <a href="/products">Seguir comprando</a>
 
 <script>
+
     function updateQuantity(cartId, productId, newQuantity) {
         if (newQuantity < 1) {
-            // Llama a la misma función para manejar la eliminación si la cantidad es 0
             fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'DELETE' })
                 .then(res => res.ok ? window.location.reload() : alert('Error al eliminar producto.'));
         } else {
@@ -44,9 +51,8 @@
         }
     }
 
-    // NUEVA FUNCIÓN PARA VACIAR EL CARRITO
+
     function clearCart(cartId) {
-        // Pedimos confirmación al usuario
         if (confirm('¿Estás seguro de que quieres vaciar el carrito?')) {
             fetch(`/api/carts/${cartId}`, {
                 method: 'DELETE',
@@ -61,5 +67,31 @@
             })
             .catch(error => console.error('Error:', error));
         }
+    }
+
+
+    function purchaseCart(cartId) {
+        if(!confirm('¿Deseas finalizar tu compra ahora?')) return;
+
+        fetch(`/api/carts/${cartId}/purchase`, {
+            method: 'POST'
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+
+                alert(`¡Compra exitosa!\n\nTicket: ${data.ticket.code}\nMonto Total: $${data.ticket.amount}\nComprador: ${data.ticket.purchaser}`);
+                
+
+                if(data.not_purchased && data.not_purchased.length > 0) {
+                    alert('Nota: Algunos productos no tenían stock suficiente y quedaron en el carrito.');
+                }
+                
+                window.location.reload();
+            } else {
+                alert('Error al procesar la compra: ' + (data.message || data.error));
+            }
+        })
+        .catch(err => console.error('Error:', err));
     }
 </script>

@@ -52,7 +52,8 @@ export class CartDAO {
         return await CartModel.findByIdAndUpdate(cid, { $pull: { products: { product: pid } } }, { new: true });
     }
 
-    async clear(cid) {
+    // CAMBIO AQUÍ: Renombramos 'clear' a 'clearCart' para que coincida con el router
+    async clearCart(cid) {
         return await CartModel.findByIdAndUpdate(cid, { products: [] }, { new: true });
     }
 }

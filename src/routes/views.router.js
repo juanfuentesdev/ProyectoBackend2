@@ -25,4 +25,22 @@ router.get('/carts/:cid', async (req, res) => {
     res.render('cart', { cart });
 });
 
+router.get('/login', (req, res) => {
+    res.render('login');
+});
+
+router.get('/register', (req, res) => {
+    res.render('register');
+});
+
+// NUEVAS RUTAS DE RECUPERACIÓN
+router.get('/forgot-password', (req, res) => {
+    res.render('forgotPassword');
+});
+
+router.get('/reset-password', (req, res) => {
+    const { token } = req.query;
+    res.render('resetPassword', { token });
+});
+
 export default router;

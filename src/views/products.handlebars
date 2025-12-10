@@ -12,10 +12,11 @@
             <a href="/products/{{this._id}}">Ver Detalles</a>
             <button onclick="addToCart('68c2501fd2c73a796ab1c1d3', '{{this._id}}')">Agregar al Carrito</button>
         </article>
+        <hr>
     {{/each}}
 </div>
-<hr>
-<div>
+
+<div style="margin-bottom: 30px;">
     {{#if products.hasPrevPage}}
         <a href="/products?page={{products.prevPage}}&limit={{products.limit}}">Página Anterior</a>
     {{/if}}
@@ -23,6 +24,14 @@
     {{#if products.hasNextPage}}
         <a href="/products?page={{products.nextPage}}&limit={{products.limit}}">Página Siguiente</a>
     {{/if}}
+</div>
+
+<hr>
+
+<div style="margin-top: 20px; padding-bottom: 20px;">
+    <button onclick="logout()" style="background-color: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+        Cerrar Sesión
+    </button>
 </div>
 
 <script>
@@ -33,5 +42,16 @@
         .then(response => response.json())
         .then(data => alert('Producto agregado al carrito!'))
         .catch(error => console.error('Error:', error));
+    }
+
+    // Función de Logout
+    function logout() {
+        fetch('/api/sessions/logout', {
+            method: 'POST'
+        }).then(result => {
+            if (result.status === 200) {
+                window.location.replace('/login');
+            }
+        });
     }
 </script>
